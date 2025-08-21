@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Dragon Ball - Personajes</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f4f4;
+            margin: 0;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        h1 {
+            color: #ff6600;
+        }
+        
+        #personajes {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 10px;
+            box-shadow: 0px 2px 5px rgba(0, 0, 0, 0.2);
+        }
+        
+        .card img {
+            width: 100%;
+            border-radius: 10px;
+        }
+        
+        .card h3 {
+            margin: 10px 0 5px;
+        }
+        
+        .buttons {
+            margin-top: 20px;
+        }
+        
+        button {
+            background: #ff6600;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            margin: 5px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        
+        button:disabled {
+            background: gray;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Dragon Ball - Personajes</h1>
+    <div id="personajes"></div>
+
+    <div class="buttons">
+        <button id="prev">⬅ Anterior</button>
+        <button id="next">Siguiente ➡</button>
+    </div>
+
+    <script>
+        let currentPage = 1;
+        const personajesDiv = document.getElementById("personajes");
+        const prevBtn = document.getElementById("prev");
+        const nextBtn = document.getElementById("next");
+
+        async function cargarPersonajes(page = 1) {
+            personajesDiv.innerHTML = "<p>Cargando...</p>";
+            try {
+                const res = await fetch(`https://dragonball-api.com/api/characters?page=${page}&limit=10`);
+                const data = await res.json();
+
+                personajesDiv.innerHTML = "";
+
+                data.items.forEach(p => {
+                    const card = document.createElement("div");
+                    card.classList.add("card");
+                    card.innerHTML = `
+            <img src="${p.image}" alt="${p.name}">
+            <h3>${p.name}</h3>
+            <p><strong>Raza:</strong> ${p.race}</p>
+            <p><strong>Género:</strong> ${p.gender}</p>
+          `;
+                    personajesDiv.appendChild(card);
+                });
+
+                // Manejo de botones
+                prevBtn.disabled = !data.links.previous;
+                nextBtn.disabled = !data.links.next;
+
+            } catch (error) {
+                personajesDiv.innerHTML = "<p>Error al cargar personajes</p>";
+                console.error(error);
+            }
+        }
+
+        // Eventos de botones
+        prevBtn.addEventListener("click", () => {
+            if (currentPage > 1) {
+                currentPage--;
+                cargarPersonajes(currentPage);
+            }
+        });
+
+        nextBtn.addEventListener("click", () => {
+            currentPage++;
+            cargarPersonajes(currentPage);
+        });
+
+        // Cargar la primera página al inicio
+        cargarPersonajes();
+    </script>
+</body>
+
+</html>
